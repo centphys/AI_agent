@@ -20,7 +20,23 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
             contents = map(lambda x: f"- {x}: file_size={os.path.getsize(os.path.join(sanitized_path, x))} bytes, is_dir={os.path.isdir(os.path.join(sanitized_path, x))}", dir_list)
             for line in contents:
                 print(line)
-
+        return contents
     except Exception as e:
         print(e)
 
+schema_get_files_info = {
+    "type": "function",
+    "function": {
+        "name": "get_files_info",
+        "description": "Lists files in a specified directory relative to the working directory, providing file size and directory status",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "directory": {
+                    "type": "string",
+                    "description": "Directory path to list files from, relative to the working directory (default is the working directory itself)",
+                },
+            },
+        },
+    },
+}
