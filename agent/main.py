@@ -67,7 +67,6 @@ def main():
         generate_content(client, messages)
     
     print("Iteration loop has reached its maximum. Exiting...")
-    exit(1)
     
 
 if __name__ == "__main__":
