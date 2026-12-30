@@ -8,6 +8,7 @@ import argparse
 
 def main():
     load_dotenv()
+    #api_key = os.environ.get("OPENAI_API_KEY")
     api_key = os.environ.get("OPENROUTER_API_KEY")
     if api_key is None:
         raise RuntimeError("Failed to set API key!")
@@ -19,6 +20,7 @@ def main():
 
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
+        #base_url="https://api.openai.com/v1",
         api_key=api_key,
     )
 
@@ -30,6 +32,7 @@ def main():
     def generate_content(client: OpenAI, messages: list):
         response = client.chat.completions.create(
             model="openrouter/free",
+            #model="gpt-6.2-sol",
             messages=messages,
             tools=available_functions,
         )
@@ -42,13 +45,15 @@ def main():
             print("Response tokens:", response.usage.completion_tokens)
 
         message = response.choices[0].message
+        messages.append(message)
         print("Response:")
         if message.tool_calls:
             for tool_call in message.tool_calls:
                 # function_args = json.loads(tool_call.function.arguments or "{}")
                 # print(f"Calling function: {tool_call.function.name}({function_args})")
                 # Resulting message from call
-                result_message = call_function(tool_call, verbose=args.verbose) 
+                result_message = call_function(tool_call, verbose=args.verbose)
+                messages.append(result_message) 
                 if result_message["content"] is None:
                     raise Exception("Error: content is empty")
                 if args.verbose:
@@ -56,8 +61,14 @@ def main():
                 
         else:
             print(response.choices[0].message.content)
-
-    generate_content(client, messages)
+            return
+           
+    for _ in range(20):
+        generate_content(client, messages)
+    
+    print("Iteration loop has reached its maximum. Exiting...")
+    exit(1)
+    
 
 if __name__ == "__main__":
     main()

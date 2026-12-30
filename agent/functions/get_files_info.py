@@ -17,10 +17,10 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
         # Now we list the files and directories
             dir_list = os.listdir(sanitized_path)
             print("Result for current directory:")
-            contents = map(lambda x: f"- {x}: file_size={os.path.getsize(os.path.join(sanitized_path, x))} bytes, is_dir={os.path.isdir(os.path.join(sanitized_path, x))}", dir_list)
+            contents = list(map(lambda x: f"- {x}: file_size={os.path.getsize(os.path.join(sanitized_path, x))} bytes, is_dir={os.path.isdir(os.path.join(sanitized_path, x))}", dir_list))
             for line in contents:
                 print(line)
-        return contents
+        return "\n".join(contents)
     except Exception as e:
         print(e)
 
